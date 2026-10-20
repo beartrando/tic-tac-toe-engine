@@ -1,4 +1,4 @@
-import type {ElasticService} from '@shared/elastic';
+import {currentSpan, extractBattleId, newSpanId, type ElasticService} from '@shared/elastic';
 
 import BattleEntity from '../../domain/battle/battle.entity';
 import BattleId from '../../domain/battle/value-objects/battle-id.vo';
@@ -46,11 +46,16 @@ export class BattleOperationLogger {
         request: Record<string, unknown>,
         response: BattleOperationResponse,
     ): Promise<void> {
+        const span = currentSpan();
+
         await this.elastic.index({
             '@timestamp': new Date().toISOString(),
             service: 'engine',
             operation,
-            track_id: trackId ?? null,
+            battle_id: extractBattleId(request) ?? span?.battleId ?? null,
+            track_id: trackId ?? span?.trackId ?? null,
+            span_id: span?.spanId ?? newSpanId(),
+            parent_span_id: span?.parentSpanId ?? null,
             request,
             response,
         });

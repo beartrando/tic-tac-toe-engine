@@ -1,7 +1,7 @@
 import EngineStream from "../types/engine.stream";
 import * as engineProto from "../../../contracts/proto/engine";
 import logger from "@shared/logger";
-import type {MessageLogger} from "@shared/elastic";
+import {extractBattleId, type MessageLogger} from "@shared/elastic";
 import {BATTLE_CHANNEL_PATH} from "../grpc.constants";
 
 export class EngineStreamContainer {
@@ -33,7 +33,10 @@ export class EngineStreamContainer {
                 'grpc',
                 BATTLE_CHANNEL_PATH,
                 resp,
-                resp.trackId,
+                {
+                    battleId: extractBattleId(resp),
+                    trackId: resp.trackId,
+                },
             );
         }
 

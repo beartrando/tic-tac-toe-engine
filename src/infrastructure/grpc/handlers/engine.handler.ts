@@ -1,7 +1,7 @@
 import * as engineProto from '../../../contracts/proto/engine';
 import * as emptyProto from '../../../contracts/proto/common/empty';
 import logger from "@shared/logger";
-import type {MessageLogger} from "@shared/elastic";
+import {extractBattleId, extractTrackId, runInSpan, type MessageLogger} from "@shared/elastic";
 import BattleEntity from "../../../domain/battle/battle.entity";
 import BattleProtoMapper from "../mappers/battle.proto.mapper";
 import BattleMoveProtoMapper from "../mappers/battle-move.proto.mapper";
@@ -28,43 +28,47 @@ export class EngineHandler {
 
         try {
             // слушаем входящие события от Streaming
-            call.on("data", async (event: engineProto.BattleRequest) => {
-                if (!event.ping) {
-                    void this.messageLogger?.logIn(
-                        'grpc',
-                        BATTLE_CHANNEL_PATH,
-                        event,
-                        event.trackId,
-                    );
+            call.on("data", (event: engineProto.BattleRequest) => {
+                if (event.ping) {
+                    const ping = emptyProto.Empty.create({});
+                    call.write(engineProto.BattleResponse.create({ping}));
+
+                    // heartbeat — не логируем, чтобы не заливать индекс
+
+                    return;
                 }
 
-                try {
-                    if (event.create) {
-                        // logger.log(event);
-                        const battleEntity: BattleEntity = BattleProtoMapper.toDomain(event.create);
-                        await this.battleService.create(battleEntity, event.trackId);
-                    } else if (event.start) {
-                        // logger.log(event);
-                        const battleStart = BattleStartProtoMapper.toDomain(event.start);
-                        await this.battleService.start(battleStart, event.trackId);
-                    } else if (event.move) {
-                        // logger.log(event);
-                        const battleMove = BattleMoveProtoMapper.toDomain(event.move);
-                        await this.battleService.move(battleMove, event.trackId);
-                    } else if (event.leave) {
-                        // logger.log(event);
-                        const battleLeave = BattleLeaveProtoMapper.toDomain(event.leave);
-                        await this.battleService.leave(battleLeave, event.trackId);
-                    } else if (event.ping) {
-                        // logger.info('Streaming-engine stream Ping');
-                        const ping = emptyProto.Empty.create({});
-                        call.write(engineProto.BattleResponse.create({ping}));
+                void runInSpan(
+                    {
+                        battleId: extractBattleId(event),
+                        trackId: extractTrackId(event),
+                    },
+                    async () => {
+                        this.messageLogger?.logIn(
+                            'grpc',
+                            BATTLE_CHANNEL_PATH,
+                            event,
+                        );
 
-                        // heartbeat — можно просто игнорировать или логировать
-                    }
-                } catch (err: any) {
-                    console.error("Event error:", err);
-                }
+                        try {
+                            if (event.create) {
+                                const battleEntity: BattleEntity = BattleProtoMapper.toDomain(event.create);
+                                await this.battleService.create(battleEntity, event.trackId);
+                            } else if (event.start) {
+                                const battleStart = BattleStartProtoMapper.toDomain(event.start);
+                                await this.battleService.start(battleStart, event.trackId);
+                            } else if (event.move) {
+                                const battleMove = BattleMoveProtoMapper.toDomain(event.move);
+                                await this.battleService.move(battleMove, event.trackId);
+                            } else if (event.leave) {
+                                const battleLeave = BattleLeaveProtoMapper.toDomain(event.leave);
+                                await this.battleService.leave(battleLeave, event.trackId);
+                            }
+                        } catch (err: any) {
+                            console.error("Event error:", err);
+                        }
+                    },
+                );
             });
 
             call.on("end", () => {
