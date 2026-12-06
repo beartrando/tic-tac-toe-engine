@@ -2,8 +2,7 @@ import BattleEntity from "../../../domain/battle/battle.entity";
 import BattleMove from "../../../domain/battle/value-objects/battle-move.vo";
 import BattleDomain from "../../../domain/battle/battle.domain";
 import logger from "@shared/logger";
-import CachedIdStateStoreInterface
-    from "../../../infrastructure/state-store/interfaces/cached-id-state-store.interface";
+import CachedIdStateStoreInterface from "../../ports/state-store.port";
 import BattleStatus from "../../../domain/battle/value-objects/battle-status.vo";
 import BattleStatusEnum from "../../../domain/battle/enums/battle-status.enum";
 

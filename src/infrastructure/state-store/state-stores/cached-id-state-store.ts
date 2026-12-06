@@ -1,5 +1,5 @@
 import Id from "../../../domain/common/value-objects/id.vo";
-import CachedIdStateStoreInterface from "../interfaces/cached-id-state-store.interface";
+import CachedIdStateStoreInterface from "../../../application/ports/state-store.port";
 import CacheStore from "../../cache/cache-store";
 
 export class CachedIdStateStore<

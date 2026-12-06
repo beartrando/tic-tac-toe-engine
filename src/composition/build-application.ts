@@ -1,3 +1,4 @@
+import appConfig from "../infrastructure/app/app.config";
 import Application from "../application/application";
 
 import {ElasticService, MessageLogger} from "@shared/persistent-logger";
@@ -140,7 +141,7 @@ function buildApplication() {
     timerCallbackFactoryHolder.factory = battleTimeoutCallbackFactory;
 
 
-    const statusUseCase = new StatusUseCase();
+    const statusUseCase = new StatusUseCase(appConfig);
     const livezUseCase = new LivezUseCase();
     const readyzUseCase = new ReadyzUseCase();
 
@@ -170,6 +171,7 @@ function buildApplication() {
         messageService,
         jobService,
         cacheService,
+        appConfig,
     );
 
     const healthHandler = new HealthHandler(

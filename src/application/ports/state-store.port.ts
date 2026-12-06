@@ -1,4 +1,4 @@
-import Id from "../../../domain/common/value-objects/id.vo";
+import Id from "../../domain/common/value-objects/id.vo";
 
 export interface CachedIdStateStoreInterface<
     TEntity extends { id: Id<any> },

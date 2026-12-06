@@ -1,4 +1,4 @@
-import CachedIdStateStoreInterface from "./interfaces/cached-id-state-store.interface";
+import CachedIdStateStoreInterface from "../../application/ports/state-store.port";
 import {StateStoreEntity, StateStoreKey,} from "./config/state-store.config";
 
 type AnyStateStore = CachedIdStateStoreInterface<any>;

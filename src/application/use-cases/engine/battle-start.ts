@@ -1,7 +1,6 @@
 import BattleEntity from "../../../domain/battle/battle.entity";
 import BattleDomain from "../../../domain/battle/battle.domain";
-import CachedIdStateStoreInterface
-    from "../../../infrastructure/state-store/interfaces/cached-id-state-store.interface";
+import CachedIdStateStoreInterface from "../../ports/state-store.port";
 import logger from "@shared/logger";
 import BattleStart from "../../../domain/battle/value-objects/battle-start.vo";
 

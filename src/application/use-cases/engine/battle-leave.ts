@@ -1,8 +1,7 @@
 import BattleDomain from "../../../domain/battle/battle.domain";
 import BattleLeave from "../../../domain/battle/value-objects/battle-leave.vo";
 import BattleEntity from "../../../domain/battle/battle.entity";
-import CachedIdStateStoreInterface
-    from "../../../infrastructure/state-store/interfaces/cached-id-state-store.interface";
+import CachedIdStateStoreInterface from "../../ports/state-store.port";
 import logger from "@shared/logger";
 
 export class BattleLeaveUseCase {
