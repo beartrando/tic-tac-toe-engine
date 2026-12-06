@@ -73,6 +73,13 @@ export class BattleEntity {
         return this;
     }
 
+    cancel(): BattleEntity {
+        this.status = new BattleStatus(BattleStatusEnum.Cancelled);
+        this.winnerId = null;
+
+        return this;
+    }
+
     finish(playerId?: ProfileId): BattleEntity {
         // logger.log(new Error().stack);
         this.status = new BattleStatus(BattleStatusEnum.Finished);

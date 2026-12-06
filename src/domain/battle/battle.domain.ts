@@ -18,8 +18,6 @@ import BattleStart from "./value-objects/battle-start.vo";
 import BattleStartApprovedRule from "./rules/battle-start-approved.rule";
 import BattleStartOperation from "./operations/battle-start.operation";
 import BattleStatusStartedRule from "./rules/battle-status-started.rule";
-import BattleStatusEnum from "./enums/battle-status.enum";
-import BattleStatus from "./value-objects/battle-status.vo";
 
 const cellRule = new BattleCellRule();
 const turnRule = new BattleTurnRule();
@@ -38,9 +36,7 @@ const moveOperation = new BattleMoveOperation(
     drawRule,
 );
 
-const leaveOperation = new BattleLeaveOperation(
-    turnRule,
-);
+const leaveOperation = new BattleLeaveOperation();
 
 const startOperation = new BattleStartOperation(
     battleStatusReadyRule,
@@ -85,8 +81,7 @@ export class BattleDomain {
     }
 
     cancel(): BattleEntity {
-        this.entity.status = BattleStatus.create(BattleStatusEnum.Cancelled);
-        return this.entity;
+        return this.entity.cancel();
     }
 }
 
